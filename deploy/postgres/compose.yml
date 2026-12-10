@@ -1,6 +1,7 @@
 services:
   postgres:
-    image: postgres:16-alpine
+    # Inclui pgvector para o RAG semântico do módulo sales.
+    image: pgvector/pgvector:pg16
     container_name: home-davi-postgres
     restart: unless-stopped
     environment:

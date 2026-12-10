@@ -51,6 +51,7 @@ public class PluggyQueryMcpTools {
   }
 
   @Tool(
+      name = "financa_listar_contas_pluggy",
       description =
           "Lista no Pluggy as contas bancárias e cartões de uma conexão (item), pelo itemId. É a"
               + " base para as demais consultas: use o accountId retornado para saldo, transações e"
@@ -62,6 +63,7 @@ public class PluggyQueryMcpTools {
   }
 
   @Tool(
+      name = "financa_listar_transacoes_conta_pluggy",
       description =
           "Lista no Pluggy (API v2) uma página de transações de uma conta, com paginação por"
               + " cursor. Informe o nextCursor da resposta anterior para avançar; omita no primeiro"
@@ -77,6 +79,7 @@ public class PluggyQueryMcpTools {
   }
 
   @Tool(
+      name = "financa_listar_faturas_cartao_pluggy",
       description =
           "Lista no Pluggy as faturas de um cartão de crédito, pelo accountId do cartão.")
   public List<SyncedBill> listCreditCardBills(
@@ -86,6 +89,7 @@ public class PluggyQueryMcpTools {
   }
 
   @Tool(
+      name = "financa_listar_conexoes_bancarias",
       description =
           "Lista no Pluggy (API v2) as conexões bancárias (items) e seus estados. Útil para"
               + " descobrir conexões desatualizadas ou com falha. Endpoint opt-in: pode exigir"
@@ -95,14 +99,18 @@ public class PluggyQueryMcpTools {
     return listItems.listItems();
   }
 
-  @Tool(description = "Lista no Pluggy os investimentos de uma conexão (item), pelo itemId.")
+  @Tool(
+      name = "financa_listar_investimentos_pluggy",
+      description = "Lista no Pluggy os investimentos de uma conexão (item), pelo itemId.")
   public List<SyncedInvestment> listInvestments(
       @ToolParam(description = "Identificador (UUID) da conexão (item) na Pluggy") String itemId) {
     log.info("MCP tool listInvestments called: itemId={}", itemId);
     return listInvestments.listInvestments(UUID.fromString(itemId));
   }
 
-  @Tool(description = "Lista no Pluggy os empréstimos de uma conexão (item), pelo itemId.")
+  @Tool(
+      name = "financa_listar_emprestimos_pluggy",
+      description = "Lista no Pluggy os empréstimos de uma conexão (item), pelo itemId.")
   public List<SyncedLoan> listLoans(
       @ToolParam(description = "Identificador (UUID) da conexão (item) na Pluggy") String itemId) {
     log.info("MCP tool listLoans called: itemId={}", itemId);

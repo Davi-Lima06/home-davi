@@ -3,6 +3,7 @@ package br.com.davi.homedavi.datra.application.service;
 import br.com.davi.homedavi.datra.application.port.in.ApproveDatraDocumentUseCase;
 import br.com.davi.homedavi.datra.application.port.in.SearchApprovedDatraKnowledgeUseCase;
 import br.com.davi.homedavi.datra.application.port.in.SubmitDatraDocumentUseCase;
+import br.com.davi.homedavi.datra.application.port.in.UpdateDatraDocumentUseCase;
 import br.com.davi.homedavi.datra.application.port.out.DatraDocumentRepository;
 import br.com.davi.homedavi.datra.domain.DatraDocument;
 import br.com.davi.homedavi.datra.domain.DatraDocumentStatus;
@@ -16,7 +17,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class DatraKnowledgeService
-    implements SubmitDatraDocumentUseCase, ApproveDatraDocumentUseCase, SearchApprovedDatraKnowledgeUseCase {
+    implements
+        SubmitDatraDocumentUseCase,
+        UpdateDatraDocumentUseCase,
+        ApproveDatraDocumentUseCase,
+        SearchApprovedDatraKnowledgeUseCase {
   private static final int DEFAULT_LIMIT = 10;
   private static final int MAX_LIMIT = 20;
 
@@ -40,6 +45,34 @@ public class DatraKnowledgeService
             DatraDocumentStatus.PENDING_APPROVAL,
             null,
             now,
+            now));
+  }
+
+  /**
+   * A content change always invalidates the previous human approval. This prevents an MCP client
+   * from modifying an approved source and silently keeping it available to the RAG.
+   */
+  @Override
+  public DatraDocument update(UpdateDatraDocumentCommand command) {
+    DatraDocument document =
+        repository
+            .findById(command.documentId())
+            .orElseThrow(() -> new DatraDocumentNotFoundException(command.documentId()));
+    if (document.status() == DatraDocumentStatus.ARCHIVED) {
+      throw new IllegalStateException("Documentos arquivados não podem ser alterados");
+    }
+    Instant now = Instant.now();
+    return repository.save(
+        new DatraDocument(
+            document.id(),
+            requireText(command.title(), "title"),
+            requireText(command.content(), "content"),
+            blankToNull(command.sourceUrl()),
+            blankToNull(command.sourceReference()),
+            blankToNull(command.tags()),
+            DatraDocumentStatus.PENDING_APPROVAL,
+            null,
+            document.createdAt(),
             now));
   }
 

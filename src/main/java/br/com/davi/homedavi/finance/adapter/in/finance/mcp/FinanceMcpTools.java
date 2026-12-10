@@ -42,6 +42,7 @@ public class FinanceMcpTools {
   }
 
   @Tool(
+      name = "financa_obter_resumo",
       description =
           "Retorna um snapshot financeiro consolidado em uma única chamada: status e horário da"
               + " última sincronização, contas e saldos atuais, transações sincronizadas desde a"
@@ -54,6 +55,7 @@ public class FinanceMcpTools {
   }
 
   @Tool(
+      name = "financa_listar_contas",
       description =
           "Lista as contas já sincronizadas no Home Davi. Use esta ferramenta primeiro para obter o"
               + " accountId antes de consultar saldo ou transações.")
@@ -62,6 +64,7 @@ public class FinanceMcpTools {
   }
 
   @Tool(
+      name = "financa_listar_transacoes",
       description =
           "Lista as transações do banco por tipo de conta e período. type: 'credit' (cartão) ou"
               + " 'bank' (pix); se nulo, retorna os dois separados. from/to no formato yyyy-MM-dd;"
@@ -86,6 +89,7 @@ public class FinanceMcpTools {
   }
 
   @Tool(
+      name = "financa_obter_saldo_conta",
       description =
           "Busca na Pluggy o saldo atual de uma conta pelo identificador (UUID) da conta.")
   public AccountBalance getAccountBalance(

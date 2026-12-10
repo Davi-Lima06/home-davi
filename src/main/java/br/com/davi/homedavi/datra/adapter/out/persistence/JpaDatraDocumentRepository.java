@@ -31,7 +31,11 @@ public class JpaDatraDocumentRepository implements DatraDocumentRepository {
 
   @Override
   public List<DatraDocument> findApproved(String query, int limit) {
-    return repository.findApproved(DatraDocumentStatus.APPROVED, query, PageRequest.of(0, limit)).stream()
+    var page = PageRequest.of(0, limit);
+    var documents = query == null
+        ? repository.findByStatusOrderByApprovedAtDescUpdatedAtDesc(DatraDocumentStatus.APPROVED, page)
+        : repository.findApproved(DatraDocumentStatus.APPROVED, query, page);
+    return documents.stream()
         .map(JpaDatraDocumentRepository::toDomain)
         .toList();
   }

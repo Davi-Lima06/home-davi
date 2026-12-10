@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import br.com.davi.homedavi.datra.application.port.in.SubmitDatraDocumentUseCase.SubmitDatraDocumentCommand;
+import br.com.davi.homedavi.datra.application.port.in.UpdateDatraDocumentUseCase.UpdateDatraDocumentCommand;
 import br.com.davi.homedavi.datra.application.port.out.DatraDocumentRepository;
 import br.com.davi.homedavi.datra.domain.DatraDocument;
 import br.com.davi.homedavi.datra.domain.DatraDocumentStatus;
@@ -40,6 +41,25 @@ class DatraKnowledgeServiceTests {
     assertEquals(DatraDocumentStatus.APPROVED, approved.status());
     assertEquals(List.of(approved), service.search("WhatsApp", 10));
     assertEquals(approved, service.getApproved(approved.id()));
+  }
+
+  @Test
+  void updatingAnApprovedDocumentRequiresHumanApprovalAgain() {
+    var repository = new InMemoryDatraDocumentRepository();
+    var service = new DatraKnowledgeService(repository);
+    DatraDocument draft =
+        service.submit(new SubmitDatraDocumentCommand("DAS MEI", "Versão inicial", null, null, "das"));
+    DatraDocument approved = service.approve(draft.id());
+
+    DatraDocument updated =
+        service.update(
+            new UpdateDatraDocumentCommand(
+                approved.id(), "DAS MEI", "Versão revisada", null, "manual 2026", "das,mei"));
+
+    assertEquals(DatraDocumentStatus.PENDING_APPROVAL, updated.status());
+    assertEquals(null, updated.approvedAt());
+    assertEquals("Versão revisada", updated.content());
+    assertThrows(DatraDocumentNotFoundException.class, () -> service.getApproved(updated.id()));
   }
 
   private static class InMemoryDatraDocumentRepository implements DatraDocumentRepository {

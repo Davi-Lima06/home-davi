@@ -14,11 +14,14 @@ public interface DatraDocumentJpaRepository extends JpaRepository<DatraDocumentE
       """
       select d from DatraDocumentEntity d
       where d.status = :status
-        and (:query is null or lower(d.title) like lower(concat('%', :query, '%'))
+        and (lower(d.title) like lower(concat('%', :query, '%'))
              or lower(d.content) like lower(concat('%', :query, '%'))
              or lower(coalesce(d.tags, '')) like lower(concat('%', :query, '%')))
       order by d.approvedAt desc, d.updatedAt desc
       """)
   List<DatraDocumentEntity> findApproved(
       @Param("status") DatraDocumentStatus status, @Param("query") String query, Pageable pageable);
+
+  List<DatraDocumentEntity> findByStatusOrderByApprovedAtDescUpdatedAtDesc(
+      DatraDocumentStatus status, Pageable pageable);
 }
